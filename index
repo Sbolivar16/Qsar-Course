@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QSAR y SAR Práctico con KhemSAR | Preinscripción</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-deep: #0F2F36;
+      --teal-mid: #0D5C5C;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ECFDF5;
+      --bg-page: #F4F8F8;
+      --surface: #FFFFFF;
+      --text-main: #0F2F36;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --border-focus: #10B981;
+      --shadow-sm: 0 4px 12px rgba(15, 47, 54, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 47, 54, 0.10);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; line-height: 1.25; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 47, 54, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.75rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; color: #FFFFFF; font-weight: 700; font-size: 0.95rem; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .lang-toggle { display: inline-flex; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 3px; }
+    .lang-btn {
+      background: transparent; border: none; color: rgba(255,255,255,0.75);
+      font-family: inherit; font-size: 0.8rem; font-weight: 700;
+      padding: 0.35rem 0.8rem; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .lang-btn.active { background: var(--emerald); color: #FFFFFF; box-shadow: 0 2px 6px rgba(16,185,129,0.35); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal-mid) 100%);
+      color: #FFFFFF; padding: 4rem 1.25rem 5rem; position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(16,185,129,0.14) 1px, transparent 1px);
+      background-size: 24px 24px; pointer-events: none;
+    }
+    .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; text-align: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45);
+      color: #A7F3D0; padding: 0.45rem 1rem; border-radius: 999px;
+      font-size: 0.875rem; font-weight: 600; margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-size: clamp(1.85rem, 4vw, 3rem); font-weight: 800; margin-bottom: 1.25rem; letter-spacing: -0.02em; }
+    .hero-subtitle { font-size: clamp(1rem, 2vw, 1.18rem); color: #E2E8F0; max-width: 720px; margin: 0 auto 2rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.85rem 1.6rem; border-radius: var(--radius-md); font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--emerald); color: #FFFFFF; box-shadow: 0 6px 18px rgba(16,185,129,0.35); }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-outline-light { background: rgba(255,255,255,0.08); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-outline-light:hover { background: rgba(255,255,255,0.16); }
+
+    .container { max-width: 1020px; margin: -2.5rem auto 4rem; padding: 0 1.25rem; position: relative; z-index: 2; }
+    .tools-card, .form-card {
+      background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+      padding: 2rem; margin-bottom: 2rem; border: 1px solid rgba(15,47,54,0.06);
+    }
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header h2 { font-size: 1.35rem; color: var(--teal-deep); margin-bottom: 0.35rem; }
+    .section-header p { font-size: 0.92rem; color: var(--text-muted); }
+
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .tool-item {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 1.1rem; border-radius: var(--radius-md); border: 1px solid #E2E8F0;
+      background: #F8FAFC; text-decoration: none; color: inherit; transition: all 0.2s ease;
+    }
+    .tool-item:hover { border-color: var(--emerald); transform: translateY(-2px); box-shadow: var(--shadow-sm); background: #FFFFFF; }
+    .tool-title { font-weight: 700; font-size: 0.95rem; color: var(--teal-deep); margin-bottom: 0.35rem; display: flex; justify-content: space-between; }
+    .tool-desc { font-size: 0.84rem; color: var(--text-muted); }
+    .ext-icon { color: var(--emerald-dark); font-size: 0.85rem; }
+
+    .form-section { margin-bottom: 2.25rem; padding-bottom: 2rem; border-bottom: 1px solid #E2E8F0; }
+    .form-section:last-of-type { border-bottom: none; margin-bottom: 1.5rem; padding-bottom: 0; }
+    .form-section-title { display: flex; align-items: center; gap: 0.65rem; font-size: 1.15rem; color: var(--teal-deep); margin-bottom: 1.25rem; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%; background: var(--emerald-soft);
+      color: var(--emerald-dark); font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } .form-card, .tools-card { padding: 1.5rem; } }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field-full { grid-column: 1 / -1; }
+    label { font-size: 0.88rem; font-weight: 600; color: var(--teal-deep); }
+    .req { color: #DC2626; margin-left: 2px; }
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      width: 100%; padding: 0.72rem 0.9rem; border: 1px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: 0.94rem; color: var(--text-main); background: #FFFFFF;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(16,185,129,0.16); }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 0.25rem; }
+    .plan-option { position: relative; display: block; cursor: pointer; }
+    .plan-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+    .plan-box {
+      height: 100%; padding: 1.15rem; border: 2px solid #E2E8F0; border-radius: var(--radius-md);
+      background: #FFFFFF; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem;
+    }
+    .plan-option input[type="radio"]:checked + .plan-box {
+      border-color: var(--emerald); background: var(--emerald-soft); box-shadow: 0 4px 14px rgba(16,185,129,0.15);
+    }
+    .plan-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .plan-name { font-weight: 700; font-size: 0.96rem; color: var(--teal-deep); }
+    .plan-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #CBD5E1; flex-shrink: 0; margin-top: 2px; }
+    .plan-option input[type="radio"]:checked + .plan-box .plan-check { border-color: var(--emerald); background: var(--emerald); box-shadow: inset 0 0 0 3px #FFFFFF; }
+    .plan-price { font-size: 0.86rem; font-weight: 600; color: var(--teal-mid); line-height: 1.45; }
+
+    .submit-row { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1.5rem; }
+    .btn-submit { width: 100%; padding: 1rem; font-size: 1rem; }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+    .error-banner { display: none; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.9rem; }
+
+    .confirmation-box { display: none; text-align: center; padding: 2.5rem 1.5rem; }
+    .confirm-icon {
+      width: 64px; height: 64px; margin: 0 auto 1.25rem; border-radius: 50%;
+      background: var(--emerald-soft); color: var(--emerald-dark);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700;
+    }
+    .confirmation-box h2 { color: var(--teal-deep); margin-bottom: 0.75rem; font-size: 1.6rem; }
+    .confirmation-box p { color: var(--text-muted); max-width: 560px; margin: 0 auto 1.75rem; }
+    .confirm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem; }
+    .btn-secondary { background: #F1F5F9; color: var(--teal-deep); border: 1px solid #CBD5E1; }
+
+    footer { text-align: center; padding: 2rem 1rem 3rem; color: var(--text-muted); font-size: 0.85rem; }
+    footer a { color: var(--teal-mid); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span data-i18n="brandTitle">QSAR & SAR Práctico con KhemSAR</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn active" id="btn-es" onclick="setLanguage('es')">ES</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge" data-i18n="heroBadge">
+        Inicio: Principios de 2027 • Cupo mínimo: 10 estudiantes
+      </div>
+      <h1 data-i18n="heroTitle">
+        QSAR y SAR Práctico: De los Datos a la Publicación (con KhemSAR)
+      </h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">
+        5 clases grabadas (30 min c/u) • 70% práctica real en KhemSAR • Bilingüe (ES/EN) + Figuras para publicación.
+      </p>
+      <div class="hero-actions">
+        <a href="#preinscripcion" class="btn btn-primary" data-i18n="heroCtaForm">
+          Ir al formulario de preinscripción ↓
+        </a>
+        <a href="mailto:sbolivaravila16@gmail.com?subject=Consulta%20Curso%20QSAR%20KhemSAR" class="btn btn-outline-light" data-i18n="heroCtaMail">
+          Contacto rápido por correo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <section class="tools-card" aria-labelledby="tools-heading">
+      <div class="section-header">
+        <h2 id="tools-heading" data-i18n="toolsTitle">Temario Práctico y Herramienta Principal</h2>
+        <p data-i18n="toolsSubtitle">Cada clase responde una pregunta real con 20 minutos de práctica directa en KhemSAR.</p>
+      </div>
+      <div class="tools-grid">
+        <a class="tool-item" href="https://github.com/Sbolivar16/KhemSAR" target="_blank" rel="noopener noreferrer">
+          <div class="tool-title">
+            <span>KhemSAR (GitHub)</span>
+            <span class="ext-icon" aria-hidden="true">↗</span>
+          </div>
+          <p class="tool-desc" data-i18n="toolKhemDesc">Plataforma abierta para QSAR/SAR con validación OECD, William's Plot, tutor IA y diseño bioisostérico.</p>
+        </a>
+        <div class="tool-item">
+          <div class="tool-title"><span data-i18n="m1Title">1. Curación & 2. Validación</span></div>
+          <p class="tool-desc" data-i18n="m1Desc">Limpieza de datasets reales y métricas OECD (R², Q², RMSE, R²pred) sin memorización.</p>
+        </div>
+        <div class="tool-item">
+          <div class="tool-title"><span data-i18n="m2Title">3. AD & Tutor IA SAR</span></div>
+          <p class="tool-desc" data-i18n="m2Desc">William's Plot, activity cliffs e interpretación mecanística asistida por IA.</p>
+        </div>
+        <div class="tool-item">
+          <div class="tool-title"><span data-i18n="m3Title">4. Bioisósteros & 5. Publicación</span></div>
+          <p class="tool-desc" data-i18n="m3Desc">Diseño de novo, balance potencia–ADME y exportación de figuras listas para revistas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card" id="preinscripcion" aria-labelledby="form-heading">
+      <div id="form-wrapper">
+        <div class="section-header">
+          <h2 id="form-heading" data-i18n="formTitle">Formulario de Preinscripción</h2>
+          <p data-i18n="formSubtitle">Reserva tu cupo sin costo inicial. No se realiza ningún cobro hasta confirmar el grupo mínimo de 10 estudiantes.</p>
+        </div>
+
+        <form id="registration-form">
+          <div class="form-section">
+            <h3 class="form-section-title">
+              <span class="step-num">1</span>
+              <span data-i18n="sec1Title">Datos personales</span>
+            </h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fullName"><span data-i18n="lblFullName">Nombre completo</span><span class="req">*</span></label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Ej. Ana María Gómez" />
+              </div>
+              <div class="field">
+                <label for="email"><span data-i18n="lblEmail">Correo electrónico</span><span class="req">*</span></label>
+                <input type="email" id="email" name="email" required placeholder="nombre@correo.com" />
+              </div>
+              <div class="field">
+                <label for="whatsapp" data-i18n="lblWhatsapp">WhatsApp / Telegram (opcional)</label>
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="+57 300 123 4567" />
+              </div>
+              <div class="field">
+                <label for="location" data-i18n="lblLocation">País y ciudad</label>
+                <input type="text" id="location" name="location" placeholder="Ej. Colombia, Barranquilla" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">
+              <span class="step-num">2</span>
+              <span data-i18n="sec2Title">Perfil y necesidades</span>
+            </h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="institution" data-i18n="lblInstitution">Institución / Universidad (opcional)</label>
+                <input type="text" id="institution" name="institution" placeholder="Ej. Universidad Nacional" />
+              </div>
+              <div class="field">
+                <label for="academicLevel" data-i18n="lblAcademicLevel">Nivel académico</label>
+                <select id="academicLevel" name="academicLevel">
+                  <option value="Pregrado">Estudiante de pregrado / Undergrad</option>
+                  <option value="Maestría">Maestría / Master's</option>
+                  <option value="Doctorado">Doctorado / PhD</option>
+                  <option value="Investigador">Investigador / Docente / Researcher</option>
+                  <option value="Industria">Industria / Industry</option>
+                </select>
+              </div>
+              <div class="field field-full">
+                <label for="needs" data-i18n="lblNeeds">¿Qué dataset o proyecto te gustaría trabajar con KhemSAR?</label>
+                <textarea id="needs" name="needs" placeholder="Ej. Serie de inhibidores para tesis, validación OECD de mi artículo, diseño bioisostérico..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">
+              <span class="step-num">3</span>
+              <span data-i18n="sec3Title">Preferencias del curso</span>
+            </h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="materialLang" data-i18n="lblMaterialLang">Idioma preferido</label>
+                <select id="materialLang" name="materialLang">
+                  <option value="Español">Español</option>
+                  <option value="Inglés">English</option>
+                  <option value="Ambos (ES + EN)" selected>Ambos / Both (ES + EN)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="paymentMethod" data-i18n="lblPayment">Método de pago preferido</label>
+                <select id="paymentMethod" name="paymentMethod">
+                  <option value="Nequi / Daviplata / PSE">Nequi / Daviplata / PSE (Colombia)</option>
+                  <option value="PayPal">PayPal</option>
+                  <option value="Otro">Otro / To be confirmed</option>
+                </select>
+              </div>
+
+              <div class="field field-full">
+                <label data-i18n="lblPlan">Plan de interés <span class="req">*</span></label>
+                <div class="plans-grid">
+                  <label class="plan-option">
+                    <input type="radio" name="plan" value="Plan Básico QSAR" required />
+                    <div class="plan-box">
+                      <div class="plan-header">
+                        <span class="plan-name" data-i18n="plan1Name">Plan Básico (Autoguiado)</span>
+                        <span class="plan-check"></span>
+                      </div>
+                      <div class="plan-price">$45.000 COP / $11–$13 USD (LatAm)<br>$18–$20 USD (Int.)</div>
+                    </div>
+                  </label>
+                  <label class="plan-option">
+                    <input type="radio" name="plan" value="Plan Pro QSAR" checked required />
+                    <div class="plan-box">
+                      <div class="plan-header">
+                        <span class="plan-name" data-i18n="plan2Name">Plan Pro / Investigador (Bilingüe + Plantillas OECD)</span>
+                        <span class="plan-check"></span>
+                      </div>
+                      <div class="plan-price">$75.000 COP / $19–$22 USD (LatAm)<br>$29–$35 USD (Int.)</div>
+                    </div>
+                  </label>
+                  <label class="plan-option">
+                    <input type="radio" name="plan" value="Plan Premium QSAR" required />
+                    <div class="plan-box">
+                      <div class="plan-header">
+                        <span class="plan-name" data-i18n="plan3Name">Plan Premium (+ 1 h asesoría 1 a 1)</span>
+                        <span class="plan-check"></span>
+                      </div>
+                      <div class="plan-price">$135.000 COP / $34–$39 USD (LatAm)<br>$55–$60 USD (Int.)</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="error-banner" class="error-banner" role="alert"></div>
+          <div class="submit-row">
+            <button type="submit" id="submit-btn" class="btn btn-primary btn-submit" data-i18n="btnSubmit">
+              Enviar preinscripción
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="confirmation-box" class="confirmation-box" aria-live="polite">
+        <div class="confirm-icon">✓</div>
+        <h2 data-i18n="confirmTitle">¡Preinscripción recibida con éxito!</h2>
+        <p data-i18n="confirmText">
+          Hemos registrado tus datos correctamente. Te avisaremos por correo electrónico en cuanto se complete el cupo mínimo de 10 estudiantes.
+        </p>
+        <div class="confirm-actions">
+          <a href="mailto:sbolivaravila16@gmail.com?subject=Preinscripcion%20QSAR%20KhemSAR" class="btn btn-primary" data-i18n="confirmMailBtn">Escribir por correo</a>
+          <button type="button" class="btn btn-secondary" onclick="resetForm()" data-i18n="confirmAnotherBtn">Registrar otra persona</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span data-i18n="footerText">¿Dudas académicas? Escribe a</span> <a href="mailto:sbolivaravila16@gmail.com">sbolivaravila16@gmail.com</a></p>
+  </footer>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "AQUI_PEGA_TU_URL_DE_APPS_SCRIPT";
+
+    const translations = {
+      es: {
+        brandTitle: "QSAR & SAR Práctico con KhemSAR",
+        heroBadge: "Inicio: Principios de 2027 • Cupo mínimo: 10 estudiantes",
+        heroTitle: "QSAR y SAR Práctico: De los Datos a la Publicación (con KhemSAR)",
+        heroSubtitle: "5 clases grabadas (30 min c/u) • 70% práctica real en KhemSAR • Bilingüe (ES/EN) + Figuras para publicación.",
+        heroCtaForm: "Ir al formulario de preinscripción ↓",
+        heroCtaMail: "Contacto rápido por correo",
+        toolsTitle: "Temario Práctico y Herramienta Principal",
+        toolsSubtitle: "Cada clase responde una pregunta real con 20 minutos de práctica directa en KhemSAR.",
+        toolKhemDesc: "Plataforma abierta para QSAR/SAR con validación OECD, William's Plot, tutor IA y diseño bioisostérico.",
+        m1Title: "1. Curación & 2. Validación",
+        m1Desc: "Limpieza de datasets reales y métricas OECD (R², Q², RMSE, R²pred) sin memorización.",
+        m2Title: "3. AD & Tutor IA SAR",
+        m2Desc: "William's Plot, activity cliffs e interpretación mecanística asistida por IA.",
+        m3Title: "4. Bioisósteros & 5. Publicación",
+        m3Desc: "Diseño de novo, balance potencia–ADME y exportación de figuras listas para revistas.",
+        formTitle: "Formulario de Preinscripción",
+        formSubtitle: "Reserva tu cupo sin costo inicial. No se realiza ningún cobro hasta confirmar el grupo mínimo de 10 estudiantes.",
+        sec1Title: "Datos personales",
+        lblFullName: "Nombre completo",
+        lblEmail: "Correo electrónico",
+        lblWhatsapp: "WhatsApp / Telegram (opcional)",
+        lblLocation: "País y ciudad",
+        sec2Title: "Perfil y necesidades",
+        lblInstitution: "Institución / Universidad (opcional)",
+        lblAcademicLevel: "Nivel académico",
+        lblNeeds: "¿Qué dataset o proyecto te gustaría trabajar con KhemSAR?",
+        sec3Title: "Preferencias del curso",
+        lblMaterialLang: "Idioma preferido",
+        lblPayment: "Método de pago preferido",
+        lblPlan: "Plan de interés",
+        plan1Name: "Plan Básico (Autoguiado)",
+        plan2Name: "Plan Pro / Investigador (Bilingüe + Plantillas OECD)",
+        plan3Name: "Plan Premium (+ 1 h asesoría 1 a 1)",
+        btnSubmit: "Enviar preinscripción",
+        btnSubmitting: "Enviando...",
+        confirmTitle: "¡Preinscripción recibida con éxito!",
+        confirmText: "Hemos registrado tus datos correctamente. Te avisaremos por correo electrónico en cuanto se complete el cupo mínimo de 10 estudiantes.",
+        confirmMailBtn: "Escribir por correo",
+        confirmAnotherBtn: "Registrar otra persona",
+        footerText: "¿Dudas académicas? Escribe a",
+        errConfig: "El formulario aún no está conectado a Google Sheets. Escribe directamente a sbolivaravila16@gmail.com.",
+        errNetwork: "Ocurrió un error al enviar. Intenta de nuevo o escribe a sbolivaravila16@gmail.com."
+      },
+      en: {
+        brandTitle: "Practical QSAR & SAR with KhemSAR",
+        heroBadge: "Starts: Early 2027 • Minimum cohort: 10 students",
+        heroTitle: "Practical QSAR & SAR Modeling: Zero to Publication (with KhemSAR)",
+        heroSubtitle: "5 recorded lessons (30 min each) • 70% hands-on in KhemSAR • Bilingual (EN/ES) + Publication-ready figures.",
+        heroCtaForm: "Go to pre-registration form ↓",
+        heroCtaMail: "Quick email contact",
+        toolsTitle: "Hands-On Syllabus & Core Platform",
+        toolsSubtitle: "Every lesson answers a real research question with 20 minutes of live practice in KhemSAR.",
+        toolKhemDesc: "Open-source QSAR/SAR platform with OECD validation, William's Plot, AI tutor, and bioisosteric design.",
+        m1Title: "1. Curation & 2. Validation",
+        m1Desc: "Cleaning real datasets and OECD metrics (R², Q², RMSE, R²pred) without overfitting.",
+        m2Title: "3. AD & AI Tutor SAR",
+        m2Desc: "William's Plot, activity cliffs, and AI-guided mechanistic interpretation.",
+        m3Title: "4. Bioisosteres & 5. Publishing",
+        m3Desc: "De novo design, potency–ADME balance, and journal-ready figure exports.",
+        formTitle: "Pre-registration Form",
+        formSubtitle: "Reserve your spot with zero upfront cost. No payment is collected until the 10-student minimum is reached.",
+        sec1Title: "Personal Information",
+        lblFullName: "Full name",
+        lblEmail: "Email address",
+        lblWhatsapp: "WhatsApp / Telegram (optional)",
+        lblLocation: "Country and city",
+        sec2Title: "Profile & Goals",
+        lblInstitution: "Institution / University (optional)",
+        lblAcademicLevel: "Academic level",
+        lblNeeds: "What dataset or project would you like to run in KhemSAR?",
+        sec3Title: "Course Preferences",
+        lblMaterialLang: "Preferred language",
+        lblPayment: "Preferred payment method",
+        lblPlan: "Plan of interest",
+        plan1Name: "Basic Plan (Self-paced)",
+        plan2Name: "Pro / Researcher Plan (Bilingual + OECD Templates)",
+        plan3Name: "Premium Plan (+ 1 hr 1-on-1 advisory)",
+        btnSubmit: "Submit pre-registration",
+        btnSubmitting: "Submitting...",
+        confirmTitle: "Pre-registration received!",
+        confirmText: "Your information has been saved. We will notify you by email as soon as the 10-student minimum cohort is confirmed.",
+        confirmMailBtn: "Email directly",
+        confirmAnotherBtn: "Register another person",
+        footerText: "Academic questions? Write to",
+        errConfig: "Form is not connected to Google Sheets yet. Please email sbolivaravila16@gmail.com directly.",
+        errNetwork: "Network error while submitting. Please try again or email sbolivaravila16@gmail.com."
+      }
+    };
+
+    let currentLang = "es";
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("btn-es").classList.toggle("active", lang === "es");
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      const dict = translations[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+
+    const form = document.getElementById("registration-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBanner = document.getElementById("error-banner");
+    const formWrapper = document.getElementById("form-wrapper");
+    const confirmationBox = document.getElementById("confirmation-box");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBanner.style.display = "none";
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "AQUI_PEGA_TU_URL_DE_APPS_SCRIPT") {
+        errorBanner.textContent = translations[currentLang].errConfig;
+        errorBanner.style.display = "block";
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = translations[currentLang].btnSubmitting;
+      const fd = new FormData(form);
+      const payload = {
+        lang: currentLang.toUpperCase(),
+        fullName: fd.get("fullName"),
+        email: fd.get("email"),
+        whatsapp: fd.get("whatsapp"),
+        location: fd.get("location"),
+        institution: fd.get("institution"),
+        academicLevel: fd.get("academicLevel"),
+        needs: fd.get("needs"),
+        materialLang: fd.get("materialLang"),
+        plan: fd.get("plan"),
+        paymentMethod: fd.get("paymentMethod")
+      };
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        formWrapper.style.display = "none";
+        confirmationBox.style.display = "block";
+        confirmationBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (err) {
+        errorBanner.textContent = translations[currentLang].errNetwork;
+        errorBanner.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = translations[currentLang].btnSubmit;
+      }
+    });
+
+    function resetForm() {
+      form.reset();
+      confirmationBox.style.display = "none";
+      formWrapper.style.display = "block";
+    }
+  </script>
+</body>
+</html>
